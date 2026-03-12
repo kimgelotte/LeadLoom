@@ -1,0 +1,233 @@
+# Lead type mapping: job title/description keywords -> lead_type and inferred_need
+# Use case: company is hiring for a role -> we offer that as a service (outsource to us).
+#
+# Matching is by SPECIFICITY: longer phrases are matched first. So "business developer"
+# is classified as business_development (sales/R&D), not development_outsourcing (IT).
+# List more specific phrases first in each section; the mapper sorts all keywords
+# by length globally.
+
+lead_types:
+  # ---- IT / Software (only technical development roles) ----
+  development_outsourcing:
+    keywords:
+      - software developer
+      - software engineer
+      - backend developer
+      - frontend developer
+      - backend engineer
+      - frontend engineer
+      - fullstack developer
+      - full stack developer
+      - system developer
+      - systemutvecklare
+      - webbutvecklare
+      - apputvecklare
+      - .NET developer
+      - Java developer
+      - Python developer
+      - React developer
+      - web developer
+      - devops engineer
+      - developer
+      - utvecklare
+      - fullstack
+      - full stack
+      - devops
+    inferred_need: "Outsource development to us / we provide development capacity"
+
+  it_consulting:
+    keywords:
+      - VP of engineering
+      - VP engineering
+      - tech lead
+      - software architect
+      - IT director
+      - IT manager
+      - infrastructure engineer
+      - system architect
+      - CTO
+      - infrastructure
+    inferred_need: "Outsource IT leadership or scale engineering with us"
+
+  ai_competence:
+    keywords:
+      - machine learning engineer
+      - artificial intelligence
+      - natural language processing
+      - computer vision
+      - deep learning
+      - generative AI
+      - AI engineer
+      - ML engineer
+      - data scientist
+      - machine learning
+      - AI
+      - NLP
+      - LLM
+    inferred_need: "Outsource AI / ML competence to us"
+
+  # ---- Business / Sales (not IT: "business developer" = biz dev, not software) ----
+  business_development:
+    keywords:
+      - business developer
+      - affärsutvecklare
+      - business development manager
+      - partnerships manager
+      - strategic partnerships
+    inferred_need: "Outsource business development / partnerships to us"
+
+  sales_development:
+    keywords:
+      - sales director
+      - VP sales
+      - VP of sales
+      - head of sales
+      - sales manager
+      - business development
+      - SDR manager
+      - account executive
+      - account manager
+      - sales representative
+      - SDR
+      - säljchef
+      - säljare
+    inferred_need: "Outsource sales / business development to us"
+
+  # ---- Marketing & Growth ----
+  marketing_services:
+    keywords:
+      - marketing director
+      - marketing manager
+      - chief marketing officer
+      - CMO
+      - growth marketing
+      - demand generation
+      - content marketing
+      - digital marketing
+      - brand manager
+      - marketing
+      - marknadschef
+      - marknadsföring
+    inferred_need: "Outsource marketing to us"
+
+  # ---- HR / People (role-specific; avoid "we're recruiting" in other ads) ----
+  hr_recruitment:
+    keywords:
+      - HR director
+      - HR manager
+      - HR specialist
+      - HR-chef
+      - human resources manager
+      - human resources director
+      - talent acquisition specialist
+      - talent acquisition manager
+      - people operations manager
+      - chief people officer
+      - recruiter
+      - people manager
+      - CHRO
+      - personalansvarig
+      - rekryterare
+      - personalchef
+    inferred_need: "Outsource HR / recruitment to us"
+
+  # ---- R&D / Innovation / Product (non-software product) ----
+  rnd_innovation:
+    keywords:
+      - R&D manager
+      - research and development
+      - innovation manager
+      - product development manager
+      - forskningsledare
+      - utvecklingschef
+      - produktutvecklare
+      - R&D
+      - innovation
+    inferred_need: "Outsource R&D / innovation / product development to us"
+
+  # ---- Design / Creative / Content ----
+  design_creative:
+    keywords:
+      - UX designer
+      - UI designer
+      - product designer
+      - graphic designer
+      - design lead
+      - design manager
+      - content designer
+      - creative director
+      - art director
+      - UX lead
+      - grafisk formgivare
+      - UX/UI
+    inferred_need: "Outsource design / creative to us"
+
+  # ---- Data / Analytics (BI, reporting; not ML/AI) ----
+  data_analytics:
+    keywords:
+      - data analyst
+      - business intelligence
+      - BI analyst
+      - analytics manager
+      - data engineer
+      - reporting analyst
+      - data analytics
+      - bi-analytiker
+    inferred_need: "Outsource data / analytics / BI to us"
+
+  # ---- Finance / Controlling ----
+  finance_ops:
+    keywords:
+      - finance director
+      - finance manager
+      - CFO
+      - controller
+      - FP&A
+      - financial analyst
+      - operations director
+      - operations manager
+      - ekonomichef
+      - redovisningschef
+    inferred_need: "Outsource finance / operations to us"
+
+  # ---- Legal / Compliance ----
+  legal_compliance:
+    keywords:
+      - legal counsel
+      - compliance officer
+      - general counsel
+      - jurist
+      - legal manager
+      - compliance manager
+    inferred_need: "Outsource legal / compliance to us"
+
+  # ---- Customer / Support ----
+  customer_success:
+    keywords:
+      - customer success manager
+      - customer support lead
+      - support manager
+      - kundsuccess
+      - kundservice
+    inferred_need: "Outsource customer success / support to us"
+
+  # ---- Supply chain / Logistics / Procurement ----
+  operations_logistics:
+    keywords:
+      - supply chain manager
+      - logistics manager
+      - procurement manager
+      - inköpschef
+      - logistik
+      - supply chain
+    inferred_need: "Outsource operations / logistics / procurement to us"
+
+  # ---- Project / Delivery (project management, delivery) ----
+  project_delivery:
+    keywords:
+      - project manager
+      - projektledare
+      - delivery manager
+      - program manager
+      - PMO
+    inferred_need: "Outsource project management / delivery to us"

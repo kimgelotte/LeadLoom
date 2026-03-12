@@ -1,0 +1,36 @@
+# Data and DB (do not commit)
+data/
+*.db
+*.sqlite3
+**/leadloom.db
+**/*.sqlite
+
+# Python
+__pycache__/
+.venv/
+venv/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.env
+.env.local
+.env.*.local
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Playwright
+playwright-report/
+test-results/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local / misc
+*.log
+assets/

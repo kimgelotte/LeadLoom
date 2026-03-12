@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadLoom – Leads</title>
+    <style>
+        :root {
+            --bg: #EAE7DC;
+            --surface: #ffffff;
+            --accent: #E85A4F;
+            --accent-hover: #C94E44;
+            --text: #4A4845;
+            --muted: #8E8D8A;
+            --link: #E85A4F;
+            --border: #D8C3A5;
+            --row-hover: #F0EDE6;
+            --accent-soft: #E98074;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+        }
+        #spiderweb {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: block;
+        }
+        .page-content {
+            position: relative;
+            z-index: 1;
+            padding: 1rem 2rem;
+        }
+        h1 { color: var(--text); margin-top: 0; }
+        .filters {
+            background: var(--surface);
+            padding: 1.25rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .filters h2 { font-size: 1rem; font-weight: 600; color: var(--text); margin: 0 0 1rem 0; }
+        .filters-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .filters-row:not(:last-child) { margin-bottom: 1rem; }
+        .filters label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; font-weight: 500; }
+        .filters input, .filters select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--surface);
+            color: var(--text);
+            min-width: 140px;
+            font-size: 0.9rem;
+        }
+        .filters input:focus, .filters select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .filters .filter-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .filters button[type="submit"] {
+            padding: 0.5rem 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .filters button[type="submit"]:hover { background: var(--accent-hover); }
+        .filters .btn-clear {
+            padding: 0.5rem 1rem;
+            background: var(--surface);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .filters .btn-clear:hover { background: var(--row-hover); color: var(--text); }
+        .export-wrap { margin-left: auto; }
+        .export-wrap a {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--accent-soft);
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .export-wrap a:hover { background: var(--accent); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--accent); color: white; font-weight: 600; }
+        tr:hover { background: var(--row-hover); }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .pagination {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .pagination a, .pagination span {
+            padding: 0.4rem 0.8rem;
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 4px;
+            text-decoration: none;
+            border: 1px solid var(--border);
+        }
+        .pagination a:hover { background: var(--accent); color: white; border-color: var(--accent); }
+        .pagination .current { background: var(--accent); color: white; border-color: var(--accent); }
+        .empty { color: var(--muted); padding: 2rem; text-align: center; }
+        .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; background: rgba(233, 128, 116, 0.25); color: #B85A50; }
+        .msg { padding: 0.5rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+        .msg-success { background: rgba(216, 195, 165, 0.4); color: #4A4845; }
+        .msg-error { background: rgba(232, 90, 79, 0.15); color: #B85A50; }
+    </style>
+</head>
+<body>
+    <canvas id="spiderweb" aria-hidden="true"></canvas>
+    <div class="page-content">
+    <nav style="margin-bottom: 1rem;">
+        <a href="{{ url_for('index') }}">Leads</a>
+        &nbsp;|&nbsp;
+        <a href="{{ url_for('search_page') }}">Run new search</a>
+    </nav>
+    <h1>LeadLoom – Leads</h1>
+    {% if run_jobs is not none and run_leads is not none %}
+    <p class="msg msg-success">{{ run_jobs }} jobs and {{ run_leads }} leads added. <a href="{{ url_for('search_page') }}">Run another search</a></p>
+    {% endif %}
+    {% if run_error %}
+    <p class="msg msg-error">Search failed: {{ run_error }}</p>
+    {% endif %}
+    <form method="get" action="/" class="filters">
+        <h2>Filters</h2>
+        <div class="filters-row">
+            <div>
+                <label for="lead_type">Lead type</label>
+                <select id="lead_type" name="lead_type">
+                    <option value="">All</option>
+                    {% for lt in lead_types %}
+                    <option value="{{ lt }}" {% if filters.lead_type == lt %}selected{% endif %}>{{ lt | format_lead_type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="source">Source</label>
+                <select id="source" name="source">
+                    <option value="">All</option>
+                    {% for s in sources %}
+                    <option value="{{ s }}" {% if filters.source == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="inferred_need">Inferred need</label>
+                <select id="inferred_need" name="inferred_need">
+                    <option value="">All</option>
+                    {% for need in inferred_needs %}
+                    <option value="{{ need }}" {% if filters.inferred_need == need %}selected{% endif %}>{{ need[:60] }}{% if need|length > 60 %}…{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="company">Company</label>
+                <input type="text" id="company" name="company" value="{{ filters.company }}" placeholder="Search company…">
+            </div>
+            <div>
+                <label for="job_title">Job title</label>
+                <input type="text" id="job_title" name="job_title" value="{{ filters.job_title }}" placeholder="Search job title…">
+            </div>
+            <div>
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" value="{{ filters.location }}" placeholder="City, region…">
+            </div>
+        </div>
+        <div class="filters-row">
+            <div>
+                <label for="date_from">From date</label>
+                <input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}">
+            </div>
+            <div>
+                <label for="date_to">To date</label>
+                <input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}">
+            </div>
+            <div class="filter-actions">
+                <button type="submit">Apply</button>
+                <a href="{{ url_for('index') }}" class="btn-clear">Clear</a>
+                <div class="export-wrap">
+                    <a href="/export{% if request.query_string %}?{{ request.query_string }}{% endif %}">Export CSV</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    {% if leads %}
+    <p>{{ total }} lead(s)</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Job title</th>
+                <th>Location</th>
+                <th>Lead type</th>
+                <th>Inferred need</th>
+                <th>Source</th>
+                <th>Link</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lead in leads %}
+            <tr>
+                <td>{{ lead.company_name or '—' }}</td>
+                <td>{{ lead.job_title }}</td>
+                <td>{{ lead.location or '—' }}</td>
+                <td><span class="badge">{{ lead.lead_type | format_lead_type }}</span></td>
+                <td>{{ lead.inferred_need or '—' }}</td>
+                <td>{{ lead.source }}</td>
+                <td>{% if lead.url %}<a href="{{ lead.url }}" target="_blank" rel="noopener">View</a>{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if prev_url %}<a href="{{ prev_url }}">Prev</a>{% endif %}
+        <span class="current">Page {{ page }} of {{ total_pages }}</span>
+        {% if next_url %}<a href="{{ next_url }}">Next</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="empty">No leads yet. <a href="{{ url_for('search_page') }}">Run a search</a> to fetch jobs from job sites.</p>
+    {% endif %}
+    </div>
+    <script src="{{ url_for('static', filename='spiderweb.js') }}"></script>
+</body>
+</html>

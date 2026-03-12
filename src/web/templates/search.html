@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeadLoom – Run search</title>
+    <style>
+        :root {
+            --bg: #EAE7DC;
+            --surface: #ffffff;
+            --accent: #E85A4F;
+            --accent-hover: #C94E44;
+            --text: #4A4845;
+            --muted: #8E8D8A;
+            --link: #E85A4F;
+            --border: #D8C3A5;
+            --accent-soft: #E98074;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+        }
+        #spiderweb {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: block;
+        }
+        .page-content {
+            position: relative;
+            z-index: 1;
+            padding: 1rem 2rem;
+        }
+        h1 { margin-top: 0; }
+        nav { margin-bottom: 1rem; }
+        .search-form {
+            background: var(--surface);
+            padding: 1.5rem 2rem;
+            border-radius: 8px;
+            max-width: 32rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .search-form label { display: block; font-size: 0.9rem; color: var(--text); margin-bottom: 0.25rem; margin-top: 1rem; }
+        .search-form label:first-of-type { margin-top: 0; }
+        .search-form input[type="text"],
+        .search-form input[type="number"],
+        .search-form select,
+        .search-form textarea {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--surface);
+            color: var(--text);
+        }
+        .search-form textarea { min-height: 4rem; resize: vertical; }
+        .search-form input:focus,
+        .search-form select:focus,
+        .search-form textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .search-form .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+        .search-form .checkbox-wrap { margin-top: 1rem; }
+        .search-form .checkbox-wrap label { display: inline; margin-top: 0; }
+        .search-form button[type="submit"] {
+            margin-top: 1.5rem;
+            padding: 0.6rem 1.25rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .search-form button[type="submit"]:hover { background: var(--accent-hover); }
+        .msg { padding: 0.5rem 1rem; border-radius: 4px; margin-bottom: 1rem; max-width: 32rem; }
+        .msg-success { background: rgba(216, 195, 165, 0.4); color: #4A4845; }
+        .msg-error { background: rgba(232, 90, 79, 0.15); color: #B85A50; }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <canvas id="spiderweb" aria-hidden="true"></canvas>
+    <div class="page-content">
+    <nav>
+        <a href="{{ url_for('index') }}">Leads</a>
+        &nbsp;|&nbsp;
+        <a href="{{ url_for('search_page') }}">Run new search</a>
+    </nav>
+    <h1>Run new search</h1>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Fetch jobs from a job site and add them as leads. This may take 1–3 minutes; please wait after clicking Run.</p>
+    {% if error %}
+    <p class="msg msg-error">{{ error }}</p>
+    {% endif %}
+    {% if done_jobs is not none and done_leads is not none %}
+    <p class="msg msg-success">Done: {{ done_jobs }} jobs, {{ done_leads }} leads. <a href="{{ url_for('index') }}">View leads</a></p>
+    {% endif %}
+    <form class="search-form" method="post" action="{{ url_for('run_search') }}">
+        <label for="source">Job site</label>
+        <select id="source" name="source">
+            <option value="platsbanken">Platsbanken (Swedish, API)</option>
+            <option value="jobbsafari">Jobbsafari (Swedish)</option>
+            <option value="ework">Ework (Ework Group jobs, Swedish)</option>
+            <option value="indeed">Indeed</option>
+            <option value="linkedin">LinkedIn</option>
+        </select>
+        <p class="hint">Platsbanken and Jobbsafari are Swedish. Ework lists Ework Group openings. Indeed may require "Use browser" if blocked.</p>
+
+        <label for="query">Search query (job title or keywords)</label>
+        <input type="text" id="query" name="query" value="" placeholder="e.g. developer, project manager" required>
+
+        <label for="locations">Locations (optional, one per line)</label>
+        <textarea id="locations" name="locations" placeholder="One location per line (optional)"></textarea>
+
+        <label for="max_pages">Max pages per location</label>
+        <input type="number" id="max_pages" name="max_pages" value="3" min="1" max="20">
+        <p class="hint">Each page has ~10–100 jobs. Start with 2–3.</p>
+
+        <div class="checkbox-wrap">
+            <input type="checkbox" id="use_browser" name="use_browser">
+            <label for="use_browser">Use browser (Indeed only; use if you get 403)</label>
+        </div>
+
+        <button type="submit">Run search</button>
+    </form>
+    </div>
+    <script src="{{ url_for('static', filename='spiderweb.js') }}"></script>
+</body>
+</html>
